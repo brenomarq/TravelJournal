@@ -11,7 +11,7 @@ import CoreLocation
 
 class CustomMapView: UIView {
     
-    private let mapView = MKMapView()
+    public let mapView = MKMapView()
     private let locationManager = CLLocationManager()
 
     public override init(frame: CGRect) {
@@ -48,7 +48,7 @@ class CustomMapView: UIView {
     }
     
     
-    public func configureRegion(latitude: CLLocationDegrees, longitude: CLLocationDegrees, delta: Double = 0.05) {
+    public func configureRegion(latitude: CLLocationDegrees, longitude: CLLocationDegrees, delta: Double = Global.delta) {
         let coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
         let region = MKCoordinateRegion(
             center: coordinate,
@@ -66,17 +66,58 @@ class CustomMapView: UIView {
         mapView.addAnnotation(annotation)
     }
     
+    
+    public func drawRoute(to destination: CLLocationCoordinate2D) {
+        guard let userLocation = locationManager.location?.coordinate else { return }
+        
+        // Mudar esses componentes para outros mais atualizados
+        let sourcePlacemark = MKPlacemark(coordinate: userLocation)
+        let destinationPlacemark = MKPlacemark(coordinate: destination)
+        
+        // Mudar esses componentes para outros mais atualizados
+        let request = MKDirections.Request()
+        request.source = MKMapItem(placemark: sourcePlacemark)
+        request.destination = MKMapItem(placemark: destinationPlacemark)
+        request.transportType = .automobile
+        
+        let directions = MKDirections(request: request)
+        directions.calculate { [weak self] response, error in
+            guard let route = response?.routes.first, let self = self else { return }
+            
+            guard let _ = response, error == nil else { return }
+            
+            self.mapView.addOverlay(route.polyline)
+            self.mapView.setVisibleMapRect(route.polyline.boundingMapRect, animated: true)
+        }
+        
+    }
+    
 }
 
-extension CustomMapView: MKMapViewDelegate {}
+extension CustomMapView: MKMapViewDelegate {
+    func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+        let renderer = MKPolylineRenderer(overlay: overlay)
+        renderer.strokeColor = .systemBlue
+        renderer.lineWidth = 5
+        return renderer
+    }
+    
+    func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
+        if let title = view.annotation?.title ?? "" {
+            print("Anotação selecionada: \(title)")
+        }
+    }
+}
 
 extension CustomMapView: CLLocationManagerDelegate {
     
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let location = locations.last else { return }
         
-        let region = MKCoordinateRegion(center: location.coordinate,
-                                        span: MKCoordinateSpan(latitudeDelta: 0.02, longitudeDelta: 0.02))
+        let region = MKCoordinateRegion(
+            center: location.coordinate,
+            span: MKCoordinateSpan(latitudeDelta: Global.delta, longitudeDelta: Global.delta)
+        )
         mapView.setRegion(region, animated: true)
     }
     
