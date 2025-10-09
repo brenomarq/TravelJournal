@@ -105,12 +105,25 @@ class HomeVC: UIViewController {
     
     
     @objc private func drawRoute() {
-        #warning("Implementar essa função")
+        guard let destination = destination else {
+            let alert = UIAlertController(
+                title: "Atenção",
+                message: "Selecione um local antes de traçar a rota.",
+                preferredStyle: .alert
+            )
+            
+            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            present(alert, animated: true)
+            return
+        }
+        
+        mapView.drawRoute(to: destination)
     }
     
 }
 
 extension HomeVC: LocationSearchViewDelegate {
+    
     func didSelectLocation(_ mapItem: MKMapItem) {
         dismiss(animated: true)
         
@@ -127,12 +140,5 @@ extension HomeVC: LocationSearchViewDelegate {
         self.destination = coordinate
     }
     
-    func didSelectToDrawRoute(to mapItem: MKMapItem) {
-        let destination = mapItem.location.coordinate
-        
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-            self.mapView.drawRoute(to: destination)
-        }
-    }
 }
 

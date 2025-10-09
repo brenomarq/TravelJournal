@@ -10,7 +10,6 @@ import MapKit
 
 protocol LocationSearchViewDelegate: AnyObject {
     func didSelectLocation(_ mapItem: MKMapItem)
-    func didSelectToDrawRoute(to mapItem: MKMapItem)
 }
 
 class LocationSearchView: UIView, UITableViewDelegate, UITableViewDataSource, UISearchBarDelegate {
@@ -103,6 +102,5 @@ class LocationSearchView: UIView, UITableViewDelegate, UITableViewDataSource, UI
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         let selectedItem = searchResults[indexPath.row]
         delegate?.didSelectLocation(selectedItem)
-        delegate?.didSelectToDrawRoute(to: selectedItem)
     }
 }
